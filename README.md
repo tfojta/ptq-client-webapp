@@ -1,176 +1,88 @@
 # Pianoteq client [![CodeQL](https://github.com/robert-rc2i/ptq-client-webapp/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/robert-rc2i/ptq-client-webapp/actions/workflows/codeql-analysis.yml)
 
-This project allows you to control your Pianoteq instance from any browser (Safari, Chrome and Firefox).  It now supports Pianoteq Stage and Standard.  Also works for Pro users, but does not cover all the parameters available in PRO.
+Control Pianoteq from the browser of your phone, tablet or computer, for example when Pianoteq runs on a computer without a screen.
 
-This fork adds support for Pianoteq 9 (tested with 9.2.2 and 9.3.1), while keeping support for version 8.
+This is a fork of [robert-rc2i/ptq-client-webapp](https://github.com/robert-rc2i/ptq-client-webapp) with support for Pianoteq 9 and a new interface modelled on Pianoteq's own. It was tested with Pianoteq 9 Standard (9.2.2 and 9.3.1). Support for version 8 is kept, but this fork was not tried with a real one. Stage and Pro should work too, though not every Pro parameter is available.
 
-Here are the main features
+<p>
+  <img src="doc/assets/main.png" width="200" alt="Main screen with a drawing of a grand piano, volume, dynamics and condition">
+  <img src="doc/assets/voicing.png" width="200" alt="Voicing panel with hammer hardness and the spectrum profile">
+  <img src="doc/assets/instruments.png" width="200" alt="List of instruments with a search field">
+  <img src="doc/assets/effects.png" width="200" alt="Effects section with delay and EQ">
+</p>
 
-*  Media player (Midi)
-*  Piano controls
-    * Volume and dynamics controls
-    * Sound modes (Recording, binaural, stereo & mono)
-    * Piano condition
-    * Piano lid 
-*  Voicing controls
-    * Hammer settings
-    * Pedal settings
-*  Effects controls
-    * Post effect gain
-    * EQ 1 & 2
-    * Delay and reverb
-    * Note effects (As of version 8)
-*  Design controls
-    * Soundboard settings
-    * String settings
-    * Blooming settings
-*  Loading an instrument
-    * Previous and next preset
-    * Reload a preset (Useful, when you make changes to Pianoteq directly)
-*  Saving a modified preset
-*  A/B Switching
-*  Metronome
+On a wide screen, Tuning, Voicing and Design are side by side:
 
-### Some screenshots
+<img src="doc/assets/computer.png" width="700" alt="The interface on a computer, with all three panels and a six octave keyboard">
 
-![Piano](./doc/assets/piano-settings.png) ![Menu](./doc/assets/menu.png) 
-![Note effects](doc/assets/note-effects.jpeg)
+## Features
 
-# How to use it
-You have two options 
+* **Presets:** choose an instrument, then one of its presets, or search all of them. Previous, next, save and reset
+* **Tuning, Voicing and Design:** tap the picture of the instrument to open them, and fold them away again to avoid changing anything by accident
+* **Sections:** Action, Mallet bounce, Equalizer, Note effects, Effects, Velocity, and Mics & Mix
+* **Effects:** three effects and the reverb, with Pianoteq's own effect presets
+* **Comparing:** undo, redo, randomize, and A/B switching
+* **Playing:** MIDI player and recorder, metronome, and an on-screen keyboard with sustain
+* The Back button closes what is open, and warns before leaving the app
 
-1. Make use of the public website (Easiest)
-2. Or Install the web application locally onto the same computer as your running instance of Pianoteq [Section for option 2](#option-2---deploy-locally)
+What is shown depends on the instrument and on your edition of Pianoteq.
 
-## Option 1 - Public website 
-Simply click on the link below!  This option does not require any install, other than having a running instance of Pianoteq on a computer.
+## Installation
 
-* http://ptq-web-client.s3-website-us-east-1.amazonaws.com
+Install the app on the computer that runs Pianoteq. Other devices on your network then only need a browser.
 
-Once the page opens, you'll need to set the URL of the running instance of Pianoteq, using the menu.
+![Diagram: a mobile device connects to the computer running Pianoteq and this app](doc/local-deployment.png)
 
-> **Note** - This public site will probably be brought down in the future as browsers are starting to implement a new security feature that forbids public sites to make local network calls. This is a great addition for a safer browsing experience, but will negatively impact the public site for ptq-client-webapp. For now, as of this writing, the following browsers are supported with the public site: **Safari** and **Firefox**.
+### 1. Start Pianoteq with its API enabled
 
-### Option 1 - Step 1: Running Pianoteq to enable JSONRPC
-For our application to work, you need to make sure that you have enabled JSONRPC when launching Pianoteq.  Here are some examples of how to do it below.
+Add `--serve 0.0.0.0:8081` when starting Pianoteq. The paths below are examples, adapt them to your version and installation:
 
-* On Mac - `open /Applications/Pianoteq\ 8/Pianoteq\ 8.app --args --serve 0.0.0.0:8081`
-* On PC - `C:\Program Files\Modartt\Pianoteq 8>"Pianoteq 8.exe" --serve 0.0.0.0:8081`
+* Mac: `open "/Applications/Pianoteq 9/Pianoteq 9.app" --args --serve 0.0.0.0:8081`
+* Windows: `"C:\Program Files\Modartt\Pianoteq 9\Pianoteq 9.exe" --serve 0.0.0.0:8081`
+* Raspberry Pi: `"$HOME/Pianoteq 9/arm-64bit/Pianoteq 9" --serve 0.0.0.0:8081`
 
-> **Note** - The `0.0.0.0` is a TCP/IP trick that tells Pianoteq to bind to all network interfaces.
+> **Note** - `0.0.0.0` makes Pianoteq reachable from your whole network, without a password. Only use it on a network you trust.
 
-### Option 1 - Step 2: Initial setup of the app
-First launch the PTQ-client-webapp by clicking on the link 
+### 2. Install Node.js
 
-* http://ptq-web-client.s3-website-us-east-1.amazonaws.com
+Get it from [nodejs.org](https://nodejs.org), or from [NodeSource](https://github.com/nodesource/distributions) for a Raspberry Pi. This version was built with Node.js 16.
 
-In the top left corner, click on the menu. This will bring the Main menu up where you'll find the parameters to `Pianoteq full API address`. See image below
+### 3. Download and build the app
 
-Enter the URL of your running Pianoteq instance in the `Pianoteq full API address` field and then click on the right blue arrow. That's it, you are all set. Happy playing!
-
-![Main menu](doc/assets/menu.png)
-
-> **Note** - You need to click on the right blue arrow for the change to take effect, otherwise the provided value will be ignored.
-
-### Option 1 - Step 3: Install a shortcut on your mobile device (Optional)
-Yes, you may install a shortcut to this web application on your home screen.  Bear in mind that this is just a shortcut being installed.  This shortcut still references the URL it came from.
-
-* iOS Safari
-    * Click on the link above to load the web app
-    * Click on the share button
-    * And select the `Add to home screen` menu.  That's it!
-* Android Chrome
-    * Click on the link above to load the web app
-    * Click on the 3 dots
-    * And select `Add to home screen`
-
-> **Note** - This will run the web application offline, i.e. it will not load the app from the web at every launch (This behavior varies from device).  To force a reload from the web, you'll need to force quit the app.
-
-# Option 2 - Deploy locally
-This option is only required if you do not want to make use of the public site (option 1) and want to host this application locally on your network.  This is required if you want to use Chrome on your mobile device.
-
-The diagram below depicts where you should be performing the installation.  We expect all the required software to be installed on the same computer that Pianoteq is running.  This is where the PTQ-WEB-CLIENT will be hosted.
-
-![Alt text](doc/local-deployment.png)
-
-[A]: Mobile device with your preferred browser.  This will be used to access PTQ-Client-Webapp
-
-[B]: Computer where Pianoteq is running and where we expect you to install all the required software
-
-Here are the overall steps required for this option to work.  All these steps must be performed on the same computer as the running instance of Pianoteq
-
-1. Step 1 - Have a running instance of Pianoteq with JSONRPC enabled
-2. Step 2 - Install node on the same computer as Pianoteq
-3. Step 3 - Install this project Ptq-Client-Webapp on the same computer as Pianoteq
-4. Step 4 - Run the HTTP server to serve Ptq-Client-Webapp to your local network
-5. Step 5 - Access the Ptq-Client-Webapp from your mobile device
-
-### Option 2 - Step 1: Running Pianoteq with JSONRPC enabled
-For our application to work, you need to make sure that you have enabled JSONRPC when launching Pianoteq.  Here are some examples of how to do it below.
-
-* On Mac - `open /Applications/Pianoteq\ 8/Pianoteq\ 8.app --args --serve 0.0.0.0:8081`
-* On PC - `C:\Program Files\Modartt\Pianoteq 8>"Pianoteq 8.exe" --serve 0.0.0.0:8081`
-
-> **Note** - The `0.0.0.0` is a TCP/IP trick that tells Pianoteq to bind to all network interfaces.
-
-### Option 2 - Step 2: Install node
-You need to make sure that you have node installed on your computer where Pianoteq is running.  See how to install it below.
-
-#### How to install node on Mac / Windows
-Visit the node webpage [here](https://nodejs.dev) 
-
-#### How to install node on Raspberry PI
-Visit the [git repo](https://github.com/nodesource/distributions) of nodesource for the latest release, but as of this writing, you may use the following command for version 16.x
-
-    # From the terminal
-    curl -fsSL https://deb.nodesource.com/setup_16.x | sudo -E bash -
-    sudo apt-get install -y nodejs
-
-### Option 2 - Step 3 - Install PQT-Client-Webapp
-You need to install this on the same computer as the running instance of Pianoteq
-
-#### First install
-In the folder of your choice, type the following commands from a terminal window.
-
-    git clone https://github.com/robert-rc2i/ptq-client-webapp.git
+    git clone https://github.com/tfojta/ptq-client-webapp.git
     cd ptq-client-webapp
     npm install
-
-This will create a new folder named `ptq-client-webapp` and will install all required dependencies of this project.  
-
-#### Upgrade to the latest version
-> **Note** This is only necessary when there is a new version of the app.
-
-For this, you simply launch the following commands in the project root folder
-
-     git pull origin main
-     npm install
-
-This will replace your current project with the latest changes from the git repo and install any new dependencies that the project may have added
-
-### Option 2 - Step 4: Run the HTTP server to serve Ptq-Client-Webapp
-This step will make PQT-Client-Webapp available to any mobile device on your network. From the project directory type the following commands:
-    
     npm run build
+
+### 4. Start the web server
+
     npx serve -s build
 
-This will launch a small HTTP server and serve the newly built project in the directory named `build`.  You should see an output like so:
+It prints the address to use, such as `http://192.168.2.59:3000`.
 
-    ┌──────────────────────────────────────────────────┐
-    │                                                  │
-    │   Serving!                                       │
-    │                                                  │
-    │   - Local:            http://localhost:3000      │
-    │   - On Your Network:  http://192.168.2.59:3000   │
-    │                                                  │
-    │   Copied local address to clipboard!             │
-    │                                                  │
-    └──────────────────────────────────────────────────┘
+### 5. Open it on your device
 
-### Option 2 - Step 5: Access the PQT-Client-Webapp from your mobile device
-Open a browser on your phone/tablet and enter the URL that was provided in Step 4 when you executed the `npx serve -s build`
+Open that address in the browser of your phone, tablet or computer. The app looks for Pianoteq on the same computer, port 8081. If yours is elsewhere, enter its address under **Options**, for example `http://192.168.2.59:8081/jsonrpc`.
 
-That's it!  You should now see the application on your mobile device.
+For quick access, add the page to your home screen: in Safari with the share button, in Chrome with the ⋮ menu.
+
+### Upgrading
+
+    git pull origin main
+    npm install
+    npm run build
+
+Then refresh the page on your devices.
+
+## Pictures of the instruments
+
+The pictures belong to Modartt and are not part of this project, which shows simple drawings instead. You can copy them from the manual of your own installation, for your own use, before building:
+
+    npm run import-pictures -- "/path/to/Pianoteq 9/Documentation/pianoteq-english.html"
+
+## Public website
+
+The author of the original project hosts [a public version](http://ptq-web-client.s3-website-us-east-1.amazonaws.com). It is not this fork, so it has neither the new interface nor the changes for Pianoteq 9. See the [original README](https://github.com/robert-rc2i/ptq-client-webapp#readme) for how to use it.
 
 # Final note
 I am not affiliated with Modartt.  All references to Modartt are governed by their trademark and licenses.

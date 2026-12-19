@@ -100,6 +100,14 @@ const defaultReducer = (currentState, action) => {
             newState.instrumentParameters.parameters[action.index].text = action.value;
 
             return newState;
+        case "setNormalized":
+            //Shown right away, Pianoteq then provides the resulting text
+            return {
+                ...currentState,
+                instrumentParameters: currentState.instrumentParameters.withValues(action.values)
+            }
+        case "offline":
+            return currentState.isOffline === action.value ? currentState : { ...currentState, isOffline: action.value }
         case "setSequencerState": {
             return {
                 ...currentState,

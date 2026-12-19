@@ -272,3 +272,83 @@ export async function rewindMidi(reducer) {
         return factoryMidiSequencerObject();
     });
 }
+
+/**
+ * Commands without any argument that change the current preset
+ */
+const presetCommand = (method, params) => async (dispatch) => {
+    await postCommand(method, params);
+    return refreshInfoAndParams(dispatch);
+};
+export const undo = presetCommand("undo");
+export const redo = presetCommand("redo");
+export const copyAB = presetCommand("abCopy");
+export const randomize = presetCommand("randomizeParameters", { amount: 1.0 });
+
+export async function refreshInfoAndParams(dispatch) {
+    const [info, params] = await Promise.all([getInfo(), getParams()]);
+    dispatch({ type: "info", ptqInfo: info });
+    dispatch({ type: "loadParameters", params, presetModified: info.modified });
+}
+
+/**
+ * Mini presets only change a part of the sound
+ * @param {String} type one of equ, vel, mic, reverb, tuning, effect1, effect2 or effect3
+ */
+export async function getMiniPresets(type) {
+    const response = await postCommand("getListOfPresets", { preset_type: type });
+    return Array.isArray(response.result) ? response.result : [];
+}
+
+export async function loadMiniPreset({ type, name, bank = "", dispatch }) {
+    await postCommand("loadPreset", { name, bank, preset_type: type });
+    return refreshInfoAndParams(dispatch);
+}
+
+const pendingValues = new Map();
+let isWriting = false;
+export const hasPendingValues = () => isWriting || pendingValues.size > 0;
+
+/**
+ * Sets a parameter from its slider position. While a slider moves, only the latest position is sent once
+ * Pianoteq has answered to the previous one, so that a slow network never builds up a backlog.
+ */
+export async function setParameterNormalized(value, param, dispatch) {
+    pendingValues.set(param.id, value);
+    dispatch({ type: "setNormalized", values: new Map([[param.id, value]]) });
+    if (isWriting) {
+        return;
+    }
+
+    isWriting = true;
+    try {
+        while (pendingValues.size > 0) {
+            const list = Array.from(pendingValues, ([id, normalized_value]) => ({ id, normalized_value }));
+            pendingValues.clear();
+            await postCommand("setParameters", { list });
+            const params = await getParams();
+            //Positions that were changed meanwhile are more recent than the ones received
+            dispatch({
+                type: "loadParameters",
+                params: params.map((p) => pendingValues.has(p.id) ? { ...p, normalized_value: pendingValues.get(p.id) } : p),
+                presetModified: true
+            });
+        }
+        await getInfo(dispatch);
+    } catch (e) {
+        pendingValues.clear();
+        dispatch({ type: "offline", value: true });
+    } finally {
+        isWriting = false;
+    }
+}
+
+let midiQueue = Promise.resolve();
+
+/**
+ * Messages are sent one after the other, as a note off must never arrive before its note on
+ */
+export function sendMidi(bytes) {
+    midiQueue = midiQueue.then(() => postCommand("midiSend", { bytes })).catch((e) => console.log("Midi: Error", e));
+    return midiQueue;
+}
