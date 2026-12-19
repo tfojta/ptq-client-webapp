@@ -82,6 +82,11 @@ export const PianoConditionCardView = ({ ctx, reducer }) => {
 }
 
 export const SoundModeView = ({ ctx, reducer }) => {
+    //Pianoteq 9 no longer has an output mode
+    if (!ctx.instrumentParameters.outputMode) {
+        return null;
+    }
+
     //For version 7 only
     let micLabel = "Recording";
     let micValue = "Sound Recording";

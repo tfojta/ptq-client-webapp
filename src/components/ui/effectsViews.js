@@ -15,7 +15,7 @@ export const EffectsTabView = () => {
             <Accordion>
                 <Accordion.Item eventKey="delay">
                     <Accordion.Header>
-                        <InputSwitch name="delaySwitch" label="Delay" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.delaySwitch.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.delaySwitch, reducer) }} />
+                        <InputSwitch name="delaySwitch" label="Delay" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.delaySwitch?.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.delaySwitch, reducer) }} />
                     </Accordion.Header>
                     <Accordion.Body>
                         <DelayView />
@@ -23,7 +23,7 @@ export const EffectsTabView = () => {
                 </Accordion.Item>
                 <Accordion.Item eventKey="eq1">
                     <Accordion.Header>
-                        <InputSwitch name="eq1" label="EQ #1" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.eq1.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.eq1, reducer) }} />
+                        <InputSwitch name="eq1" label="EQ #1" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.eq1?.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.eq1, reducer) }} />
                     </Accordion.Header>
                     <Accordion.Body>
                         <Equalizer1View />
@@ -31,7 +31,7 @@ export const EffectsTabView = () => {
                 </Accordion.Item>
                 <Accordion.Item eventKey="eq2">
                     <Accordion.Header>
-                        <InputSwitch name="eq2" label="EQ #2" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.eq2.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.eq2, reducer) }} />
+                        <InputSwitch name="eq2" label="EQ #2" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.eq2?.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.eq2, reducer) }} />
                     </Accordion.Header>
                     <Accordion.Body>
                         <Equalizer2View />
@@ -39,7 +39,7 @@ export const EffectsTabView = () => {
                 </Accordion.Item>
                 <Accordion.Item eventKey="reverb">
                     <Accordion.Header>
-                        <InputSwitch name="reverbSwitch" label="Reverb" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.reverbSwitch.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.reverbSwitch, reducer) }} />
+                        <InputSwitch name="reverbSwitch" label="Reverb" isChecked={Parameters.getSwitchToBooleanValue(ctx.instrumentParameters.reverbSwitch?.text)} onClick={(v) => { PtqApi.setParameterSwitchValue(v, ctx.instrumentParameters.reverbSwitch, reducer) }} />
                     </Accordion.Header>
                     <Accordion.Body>
                         <ReverbView />
@@ -52,6 +52,11 @@ export const EffectsTabView = () => {
 
 export const DelayView = () => {
     const [ctx, reducer] = useInstrumentContext();
+
+    if (!ctx.instrumentParameters.delayMix) {
+        return <p className="text-muted">This preset uses another type of effect in this slot.</p>;
+    }
+
     return (
         <>
             <RangeParameterViewController label="Mix(%)" name="delayMix" min={0} max={100} step={1} param={ctx.instrumentParameters.delayMix} dispatch={reducer} apiCallback={PtqApi.setParameterAsText} />
@@ -76,72 +81,56 @@ export const ReverbView = () => {
     );
 }
 
-export function Equalizer1View() {
+const EqualizerCell = ({ param, dispatch, ...others }) => (
+    <td><InputNumber {...others} param={param} dispatch={dispatch} /></td>
+);
+
+/**
+ * Pianoteq 8 and below has 3 bands, where the third one has no Q factor.
+ * Pianoteq 9 has 2 bands, each with a filter type.
+ * @param {Number} number of the equalizer, 1 or 2
+ */
+const EqualizerView = ({ number }) => {
     const [ctx, reducer] = useInstrumentContext();
+    const get = (attr, band) => ctx.instrumentParameters[`eq${number}${attr}${band}`];
+    const bands = [1, 2, 3].filter((band) => get("Frequency", band));
+
+    if (bands.length === 0) {
+        return <p className="text-muted">This preset uses another type of effect in this slot.</p>;
+    }
+
     return (
-<Table responsive borderless size="sm">
+        <Table responsive borderless size="sm">
             <thead>
                 <tr>
                     <td>&nbsp;</td>
-                    <td>Band 1</td>
-                    <td>Band 2</td>
-                    <td>Band 3</td>
+                    {bands.map((band) => <td key={band}>Band {band}</td>)}
                 </tr>
             </thead>
             <tbody>
+                {bands.some((band) => get("Type", band)) && (
+                    <tr>
+                        <td>Type</td>
+                        {bands.map((band) => <td key={band}>{get("Type", band)?.text}</td>)}
+                    </tr>
+                )}
                 <tr>
                     <td>Freq.</td>
-                    <td><InputNumber name="eq2Frequency1" param={ctx.instrumentParameters.eq1Frequency1} dispatch={reducer} min={0} max={22050} /></td>
-                    <td><InputNumber name="eq2Frequency1" param={ctx.instrumentParameters.eq1Frequency2} dispatch={reducer} min={0} max={22050} /></td>
-                    <td><InputNumber name="eq2Frequency1" param={ctx.instrumentParameters.eq1Frequency3} dispatch={reducer} min={0} max={22050} /></td>
+                    {bands.map((band) => <EqualizerCell key={band} name={`eq${number}Frequency${band}`} param={get("Frequency", band)} dispatch={reducer} min={0} max={22050} />)}
                 </tr>
                 <tr>
                     <td>Gains</td>
-                    <td><InputNumber name="eq2Gain1" param={ctx.instrumentParameters.eq1Gain1} dispatch={reducer} min={-25} max={25} step={0.1} /></td>
-                    <td><InputNumber name="eq2Gain1" param={ctx.instrumentParameters.eq1Gain2} dispatch={reducer} min={-25} max={25} step={0.1} /></td>
-                    <td><InputNumber name="eq2Gain1" param={ctx.instrumentParameters.eq1Gain3} dispatch={reducer} min={-25} max={25} step={0.1} /></td>
+                    {bands.map((band) => <EqualizerCell key={band} name={`eq${number}Gain${band}`} param={get("Gain", band)} dispatch={reducer} min={-25} max={25} step={0.1} />)}
                 </tr>
                 <tr>
                     <td>Q.</td>
-                    <td><InputNumber name="eq2QFactor1" param={ctx.instrumentParameters.eq1QFactor1} dispatch={reducer} min={0} max={100} step={0.01} /></td>
-                    <td><InputNumber name="eq2QFactor1" param={ctx.instrumentParameters.eq1QFactor2} dispatch={reducer} min={0} max={100} step={0.01} /></td>
+                    {bands.map((band) => <EqualizerCell key={band} name={`eq${number}QFactor${band}`} param={get("QFactor", band)} dispatch={reducer} min={0} max={100} step={0.01} />)}
                 </tr>
             </tbody>
         </Table>
     );
 }
 
-export function Equalizer2View() {
-    const [ctx, reducer] = useInstrumentContext();
-    return (
-        <Table responsive borderless size="sm">
-            <thead>
-                <tr>
-                    <td>&nbsp;</td>
-                    <td>Band 1</td>
-                    <td>Band 2</td>
-                    <td>Band 3</td>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Freq.</td>
-                    <td><InputNumber name="eq2Frequency1" param={ctx.instrumentParameters.eq2Frequency1} dispatch={reducer} min={0} max={22050} /></td>
-                    <td><InputNumber name="eq2Frequency1" param={ctx.instrumentParameters.eq2Frequency2} dispatch={reducer} min={0} max={22050} /></td>
-                    <td><InputNumber name="eq2Frequency1" param={ctx.instrumentParameters.eq2Frequency3} dispatch={reducer} min={0} max={22050} /></td>
-                </tr>
-                <tr>
-                    <td>Gains</td>
-                    <td><InputNumber name="eq2Gain1" param={ctx.instrumentParameters.eq2Gain1} dispatch={reducer} min={-25} max={25} step={0.1} /></td>
-                    <td><InputNumber name="eq2Gain1" param={ctx.instrumentParameters.eq2Gain2} dispatch={reducer} min={-25} max={25} step={0.1} /></td>
-                    <td><InputNumber name="eq2Gain1" param={ctx.instrumentParameters.eq2Gain3} dispatch={reducer} min={-25} max={25} step={0.1} /></td>
-                </tr>
-                <tr>
-                    <td>Q.</td>
-                    <td><InputNumber name="eq2QFactor1" param={ctx.instrumentParameters.eq2QFactor1} dispatch={reducer} min={0} max={100} step={0.01} /></td>
-                    <td><InputNumber name="eq2QFactor1" param={ctx.instrumentParameters.eq2QFactor2} dispatch={reducer} min={0} max={100} step={0.01} /></td>
-                </tr>
-            </tbody>
-        </Table>
-    );
-}
+export const Equalizer1View = () => <EqualizerView number={1} />;
+
+export const Equalizer2View = () => <EqualizerView number={2} />;

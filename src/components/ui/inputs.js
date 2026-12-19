@@ -4,7 +4,12 @@ import * as PtqApi from "../api/pqtApi";
 
 export const dummyFunction = () => { };
 
-export const InputNumber = ({ dispatch = dummyFunction, param = {}, ...others }) => {
+export const InputNumber = ({ param, ...others }) => {
+    //Not every version of Pianoteq has every parameter
+    return param && param.id ? <ParameterInputNumber {...others} param={param} /> : null;
+}
+
+const ParameterInputNumber = ({ dispatch = dummyFunction, param, ...others }) => {
     const [paramValue, setParamValue] = useState(0);
     useEffect(
         () => {setParamValue(param.text.replace('+', ''))},
