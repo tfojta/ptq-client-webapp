@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import * as PtqApi from '../api/pqtApi';
 import { isOn } from '../domain/parameters';
+import { useBackButton } from '../utils/backButton';
 import { useInstrumentContext } from '../utils/instrumentContext';
 import { Led, MiniPresets, Param, StepParam, Track, useEditor, useParameter } from './controls';
 import { Icon } from './icons';
@@ -212,6 +213,7 @@ const sections = {
 export const Rack = ({ open, onOpen }) => {
     const [ctx] = useInstrumentContext();
     const params = ctx.instrumentParameters;
+    useBackButton(() => onOpen(null), Boolean(open));
     if (open) {
         const { title, View, switchId } = sections[open];
         return (

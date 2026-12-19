@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import * as PtqApi from '../api/pqtApi';
 import { isOn, isSwitch, valueWithUnit } from '../domain/parameters';
+import { useBackButton } from '../utils/backButton';
 import { useInstrumentContext } from '../utils/instrumentContext';
 import { Icon } from './icons';
 
@@ -15,8 +16,14 @@ export const useParameter = (id) => {
     return [param, (value) => PtqApi.setParameterNormalized(clamp(value), param, dispatch)];
 }
 
-export const Sheet = ({ title, onClose, onBack, children, className = "" }) => {
+/**
+ * @param {function} onBack shows an arrow to the previous level
+ * @param {boolean} isNested whether the previous level was visited, and is where the Back button of the phone leads
+ */
+export const Sheet = ({ title, onClose, onBack, isNested = false, children, className = "" }) => {
     const ref = useRef(null);
+    useBackButton(onClose);
+    useBackButton(onBack, Boolean(onBack) && isNested);
     const close = useRef(onClose);
     close.current = onClose;
     useEffect(() => {

@@ -159,3 +159,37 @@ test('the name of the preset opens the presets of the same instrument, and the s
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "sound my" } });
   expect(within(screen.getByRole("dialog")).getByText("My sound")).toBeInTheDocument();
 });
+
+test('the Back button closes one level at a time', async () => {
+  mockPianoteq("9.2.2", v9);
+  render(<App />);
+  const goBack = () => new Promise((resolve) => { window.addEventListener("popstate", resolve, { once: true }); window.history.back(); });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Effects" }));
+  fireEvent.click(screen.getByTitle("Presets"));
+  fireEvent.click(within(screen.getByRole("dialog")).getByText("Test piano"));
+  //The previous test may have left a sheet open, which the browser is still removing from its history
+  await waitFor(() => expect(window.history.state).toEqual({ layer: 3 }));
+
+  await goBack();
+  expect(screen.getByRole("dialog", { name: "Instruments" })).toBeInTheDocument();
+  await goBack();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByTitle("Close Effects")).toBeInTheDocument();
+  await goBack();
+  expect(screen.queryByTitle("Close Effects")).toBeNull();
+});
+
+test('closing from the page leaves nothing behind for the Back button', async () => {
+  mockPianoteq("9.2.2", v9);
+  render(<App />);
+  fireEvent.click(await screen.findByTitle("Presets"));
+  fireEvent.click(within(screen.getByRole("dialog")).getByText("Test piano"));
+  fireEvent.click(screen.getByTitle("Close"));
+  //Opened again before the browser is done going back
+  fireEvent.click(screen.getByTitle("Save preset"));
+  await waitFor(() => expect(window.history.state).toEqual({ layer: 1 }));
+  expect(screen.getByRole("dialog", { name: "Save preset" })).toBeInTheDocument();
+  fireEvent.click(screen.getByTitle("Close"));
+  await waitFor(() => expect(window.history.state?.layer || 0).toBe(0));
+});

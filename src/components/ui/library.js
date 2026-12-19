@@ -110,7 +110,7 @@ export const LibrarySheet = ({ onClose, startAtInstrument }) => {
     const shown = open ? open.presets.filter((p) => matches(`${p.name} ${p.instr}`)) : [];
     const hint = open ? `Search in ${open.name}` : "Search instruments and presets";
     return (
-        <Sheet title={open ? open.name : "Instruments"} onClose={onClose} onBack={open ? () => go(null) : null} className="library">
+        <Sheet title={open ? open.name : "Instruments"} onClose={onClose} onBack={open ? () => go(null) : null} isNested={listPosition.current !== null} className="library">
             <div ref={content}>
                 {(!open || open.presets.length > 8) && (
                     <div className="filters">
