@@ -169,7 +169,7 @@ test('the Back button closes one level at a time', async () => {
   fireEvent.click(screen.getByTitle("Presets"));
   fireEvent.click(within(screen.getByRole("dialog")).getByText("Test piano"));
   //The previous test may have left a sheet open, which the browser is still removing from its history
-  await waitFor(() => expect(window.history.state).toEqual({ layer: 3 }));
+  await waitFor(() => expect(window.history.state).toEqual({ layer: 4 }));
 
   await goBack();
   expect(screen.getByRole("dialog", { name: "Instruments" })).toBeInTheDocument();
@@ -178,6 +178,10 @@ test('the Back button closes one level at a time', async () => {
   expect(screen.getByTitle("Close Effects")).toBeInTheDocument();
   await goBack();
   expect(screen.queryByTitle("Close Effects")).toBeNull();
+  expect(screen.queryByText("Press Back again to leave")).toBeNull();
+  await goBack();
+  expect(screen.getByText("Press Back again to leave")).toBeInTheDocument();
+  expect(window.history.state).toBeNull();
 });
 
 test('closing from the page leaves nothing behind for the Back button', async () => {
@@ -188,8 +192,18 @@ test('closing from the page leaves nothing behind for the Back button', async ()
   fireEvent.click(screen.getByTitle("Close"));
   //Opened again before the browser is done going back
   fireEvent.click(screen.getByTitle("Save preset"));
-  await waitFor(() => expect(window.history.state).toEqual({ layer: 1 }));
+  await waitFor(() => expect(window.history.state).toEqual({ layer: 2 }));
   expect(screen.getByRole("dialog", { name: "Save preset" })).toBeInTheDocument();
   fireEvent.click(screen.getByTitle("Close"));
-  await waitFor(() => expect(window.history.state?.layer || 0).toBe(0));
+  await waitFor(() => expect(window.history.state).toEqual({ layer: 1 }));
+});
+
+test('the Back button folds tuning, voicing and design', async () => {
+  window.localStorage.clear();
+  mockPianoteq("9.2.2", v9);
+  render(<App />);
+  fireEvent.click(await screen.findByLabelText("Show tuning, voicing and design"));
+  await waitFor(() => expect(window.history.state).toEqual({ layer: 2 }));
+  window.history.back();
+  expect(await screen.findByLabelText("Show tuning, voicing and design")).toBeInTheDocument();
 });

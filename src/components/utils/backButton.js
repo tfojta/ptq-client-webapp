@@ -74,3 +74,32 @@ export function useBackButton(onBack, isOpen = true) {
         };
     }, [isOpen]);
 }
+
+/**
+ * On the main screen, the first press only warns: leaving by accident is annoying while playing.
+ * It starts with the first tap, as browsers ignore what is added to the history before that.
+ * @param {function} onWarn tells that the next press leaves
+ * @returns a function to stop guarding
+ */
+export function guardLeaving(onWarn) {
+    const remove = () => {
+        const index = layers.indexOf(guard);
+        if (index >= 0) {
+            layers.splice(index, 1);
+            sync();
+        }
+    };
+    const guard = { close: () => { remove(); onWarn(); } };
+    const arm = () => {
+        if (!layers.includes(guard)) {
+            layers.unshift(guard);
+            sync();
+        }
+    };
+    //Before the click opens anything, so that the guard comes first
+    document.addEventListener("click", arm, true);
+    return () => {
+        document.removeEventListener("click", arm, true);
+        remove();
+    };
+}

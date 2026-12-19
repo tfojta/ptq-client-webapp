@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { valueWithUnit } from '../domain/parameters';
+import { useBackButton } from '../utils/backButton';
 import { useInstrumentContext } from '../utils/instrumentContext';
 import { MiniPresets, Param, sliderKeys, useDrag, useEditor, useParameter } from './controls';
 import { Icon } from './icons';
@@ -198,10 +199,13 @@ const InstrumentPicture = ({ onOpen }) => {
 export const Soundboard = () => {
     const [tab, setTab] = useState("Voicing");
     const [isOpen, setOpen] = useState(window.localStorage.getItem("soundboard") === "open");
+    const [wasOpenedNow, setOpenedNow] = useState(false);
     const toggle = (open) => {
         setOpen(open);
+        setOpenedNow(open);
         window.localStorage.setItem("soundboard", open ? "open" : "folded");
     };
+    useBackButton(() => toggle(false), isOpen && wasOpenedNow);
     if (!isOpen) {
         return <div className="soundboard folded"><InstrumentPicture onOpen={() => toggle(true)} /></div>;
     }

@@ -5,6 +5,7 @@ import { Header, PresetBar, Transport } from './components/ui/header';
 import { Keyboard } from './components/ui/keyboard';
 import { Soundboard } from './components/ui/soundboard';
 import { Center, Rack } from './components/ui/stage';
+import { guardLeaving } from './components/utils/backButton';
 import { CurrentInstrumentContextProvider, useInstrumentContext } from './components/utils/instrumentContext';
 
 /**
@@ -42,6 +43,19 @@ function usePolling(isReady) {
   }, [isReady, isPlaying, dispatch]);
 }
 
+function LeaveWarning() {
+  const [isShown, setShown] = useState(false);
+  useEffect(() => guardLeaving(() => setShown(true)), []);
+  useEffect(() => {
+    if (!isShown) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShown(false), 3000);
+    return () => clearTimeout(timer);
+  }, [isShown]);
+  return isShown ? <p className="toast" role="status">Press Back again to leave</p> : null;
+}
+
 /**
  * The colors follow the kind of instrument, as in Pianoteq
  */
@@ -68,6 +82,7 @@ function Instrument() {
 
   return (
     <div className="app" data-skin={skinFor(ctx.currentPreset, instrument)}>
+      <LeaveWarning />
       {isReady && <Transport />}
       <Header />
       {ctx.isOffline && <p className="notice" role="alert">Lost the connection to Pianoteq. Trying again…</p>}

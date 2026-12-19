@@ -188,6 +188,8 @@ select { min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px soli
 .black { position: absolute; top: 0; height: 60%; transform: translateX(-50%); background: linear-gradient(90deg, #111, #3a3b3e 30%, #17181a); border-radius: 0 0 4px 4px; box-shadow: 0 3px 3px #0007; }
 .black.down { background: #8a6b2f; }
 
+.toast { position: fixed; z-index: 20; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 20px; border-radius: 22px; background: #e8dcc0; color: #1c1b18; box-shadow: 0 4px 16px #000a; white-space: nowrap; }
+
 /* Sheets */
 .backdrop { position: fixed; inset: 0; z-index: 10; background: #000a; display: grid; align-items: end; justify-items: center; }
 .sheet { --knob-fill: #a9b0b9; width: 100%; max-width: 560px; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; background: linear-gradient(#a0a8b2, #8b939e); color: var(--slate-ink); border-radius: 16px 16px 0 0; outline: 0; overflow: hidden; }
