@@ -14,12 +14,21 @@ export function convertToNumber(numToConvert) {
  * @returns true if the required version is equals or lower than the provided current version
  */
 export function versionIsSupported(requiredVersion="7.5.3", currentVersion="1.0.0") {
-    const re = /\./gi;
-    return (Number.parseInt(currentVersion.replace(re, '').substring(0,3)) - Number.parseInt(requiredVersion.replace(re, '').substring(0,3))) >= 0;
+    const toNumbers = (version) => version.split(".").map((v) => Number.parseInt(v) || 0);
+    const required = toNumbers(requiredVersion);
+    const current = toNumbers(currentVersion);
+
+    for (let i = 0; i < required.length; i++) {
+        const diff = (current[i] || 0) - required[i];
+        if (diff !== 0) {
+            return diff > 0;
+        }
+    }
+    return true;
 }
 
 export function isVersion(requiredVersion="8.0.0", currentVersion="7.0.0") {
-    return Number(requiredVersion.charAt(0)) === Number(currentVersion.charAt(0));
+    return Number.parseInt(requiredVersion) === Number.parseInt(currentVersion);
 }
 
 /**

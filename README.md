@@ -2,6 +2,8 @@
 
 This project allows you to control your Pianoteq instance from any browser (Safari, Chrome and Firefox).  It now supports Pianoteq Stage and Standard.  Also works for Pro users, but does not cover all the parameters available in PRO.
 
+This fork adds support for Pianoteq 9 (tested with 9.2.2 and 9.3.1), while keeping support for version 8.
+
 Here are the main features
 
 *  Media player (Midi)

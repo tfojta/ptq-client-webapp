@@ -1,0 +1,25 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": [
+    {
+      "arch": "arm",
+      "arch_bits": 64,
+      "build_date": "20260817",
+      "computing_parameter_update": false,
+      "current_preset": {
+        "author": "Modartt",
+        "bank": "",
+        "comment": "This preset offers a combined micing perspective with a classical sound.",
+        "instrument": "Grand Steinway D (New York)",
+        "mini_presets": {},
+        "name": "NY Steinway D Classical"
+      },
+      "modified": true,
+      "plugin_type": "sta",
+      "product_name": "Pianoteq",
+      "vendor_name": "Modartt",
+      "version": "9.2.2"
+    }
+  ]
+}
