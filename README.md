@@ -31,6 +31,11 @@ Here are the main features
 *  A/B Switching
 *  Metronome
 
+### Pictures of the instruments
+The pictures belong to Modartt and are not part of this project, which shows a simple drawing instead. You can copy them from the manual of your own installation, for your own use, before building:
+
+    npm run import-pictures -- "/path/to/Pianoteq 9/Documentation/pianoteq-english.html"
+
 ### Some screenshots
 
 ![Piano](./doc/assets/piano-settings.png) ![Menu](./doc/assets/menu.png) 

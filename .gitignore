@@ -11,6 +11,9 @@
 # production
 /build
 
+# pictures of Modartt, see scripts/import-pictures.js
+/public/instruments
+
 # misc
 .DS_Store
 .env.local
