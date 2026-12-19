@@ -182,7 +182,7 @@ select { min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px soli
 .keyboard-bar .pedal { display: flex; align-items: center; gap: 8px; margin-left: 18px; padding: 0 10px; }
 .pedal i { width: 26px; height: 13px; border-radius: 4px 4px 9px 9px; background: linear-gradient(#f2d793, #9c7129); box-shadow: 0 4px 0 #52390f; }
 .pedal.down i { box-shadow: none; transform: translateY(4px); filter: brightness(.75); }
-.manual { position: relative; display: flex; height: 132px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.manual { position: relative; display: flex; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .white { flex: 1; background: linear-gradient(#cfcfcb, #fbfbf8 12%, #f4f4ef 90%, #d4d4ce); border-right: 1px solid #55565a; border-radius: 0 0 4px 4px; }
 .white.down { background: linear-gradient(#b8ad92, #e9d9b0); }
 .black { position: absolute; top: 0; height: 60%; transform: translateX(-50%); background: linear-gradient(90deg, #111, #3a3b3e 30%, #17181a); border-radius: 0 0 4px 4px; box-shadow: 0 3px 3px #0007; }
