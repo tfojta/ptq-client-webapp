@@ -31,7 +31,7 @@ button:disabled { opacity: .35; }
 .transport .active { background: var(--gold); }
 .song { flex: 1; position: relative; display: flex; gap: 8px; align-items: center; justify-content: space-between; height: 40px; padding: 0 10px; background: #0b0c0d; border-radius: 6px; overflow: hidden; font-size: 13px; }
 .song-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.time { font-variant-numeric: tabular-nums; }
+.time { flex: none; font-variant-numeric: tabular-nums; }
 .song i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--gold); }
 
 .brand { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 10px; }
